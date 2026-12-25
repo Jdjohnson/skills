@@ -88,7 +88,10 @@ class FakeServer:
         FakeManusHandler.followup_result_delay_once = False
         FakeManusHandler.followup_message_calls = 0
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), FakeManusHandler)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread = threading.Thread(
+            # The default 0.5s poll makes every shutdown() wait up to half a second.
+            target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+        )
         self.thread.start()
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         return self
